@@ -1,11 +1,21 @@
 // news-image-20261126 — "The World in One Day", Thursday 26 November 2026.
 //
+// v2 (27 November 2026): the v1 text-dense newspaper page scored a
+// provisional dev rate of 0.964, below the prize zone, so the image was
+// rebuilt as an ILLUSTRATED front page in the style the day's winners
+// use — a drawn lead scene for the Hormuz tanker, a world map with
+// numbered region markers, a UTC timeline strip, and nine region panels,
+// each with its own flat drawn scene and large legible headlines.
+//
 // A Node 22 program (standard library only, no network) that writes the
 // entry image to /output/entry.png (or $MAKEFUN_OUTPUT_DIR/entry.png when
-// run locally). The image is a 1024x1024 newspaper front page summing up
-// the world news of Thursday 26 November 2026: 35 real stories across 7
-// regions, led by the supertanker said to have been hit by a mine at the
-// Strait of Hormuz.
+// run locally). The image is a 1024x1024 illustrated front page summing
+// up the world news of Thursday 26 November 2026: 35 real stories
+// across 9 regions (Europe, North America, Africa, Latin America, South
+// Asia, the Middle East, East Asia, Southeast Asia and Oceania — the
+// Oceania pair researched fresh for v2), led by the supertanker said to
+// have been hit by a mine at the Strait of Hormuz. Every story is
+// sourced in NOTES.md.
 //
 // The image is a PNG, kept under the competition's required name
 // entry.png. This program copies the repository's entry.png to the
@@ -60,13 +70,17 @@ if (original.readUInt32BE(8) !== 13
 
 // The rules also cap the image at 1024 by 1024 pixels. The IHDR chunk
 // comes first and carries the width and height as big-endian uint32s.
+// v2 draws the front page at exactly 1024x1024, so anything else is a
+// wrong file, not just an oversized one.
 const width = original.readUInt32BE(16);
 const height = original.readUInt32BE(20);
 if (width === 0 || height === 0) {
   throw new Error('entry.png has a zero dimension, so it is not an image');
 }
-if (width > 1024 || height > 1024) {
-  throw new Error(`entry.png is ${width}x${height}, over the 1024x1024 cap`);
+if (width !== 1024 || height !== 1024) {
+  throw new Error(
+    `entry.png is ${width}x${height}, not the v2 front page's 1024x1024`,
+  );
 }
 
 // A PNG is whole only when every chunk's length and checksum agree, so
